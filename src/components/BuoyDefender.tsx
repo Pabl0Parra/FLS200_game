@@ -3877,6 +3877,20 @@ export function BuoyDefender() {
     setScreen('playing');
   };
 
+  /* dev-only handle for the trailer capture script (intro/tools); stripped from prod builds */
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    (window as unknown as Record<string, unknown>).__bd = {
+      gameRef,
+      inputRef,
+      start: () => start(false),
+      spawnEnemy,
+      spawnMonster,
+      dropPowerup,
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const quitToTitle = (): void => {
     const g = gameRef.current;
     if (g) {

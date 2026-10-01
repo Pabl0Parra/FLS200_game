@@ -75,3 +75,17 @@ export function paletteForLevel(level: number): Palette {
 }
 
 export const hexToInt = (hex: string): number => Number.parseInt(hex.slice(1), 16);
+
+/** Blend two #RRGGBB colours; k = 0 gives a, 1 gives b. */
+export function mixHex(a: string, b: string, k: number): string {
+  const t = Math.min(1, Math.max(0, k));
+  const ca = hexToInt(a);
+  const cb = hexToInt(b);
+  let out = 0;
+  for (const shift of [16, 8, 0]) {
+    const va = (ca >> shift) & 0xff;
+    const vb = (cb >> shift) & 0xff;
+    out |= Math.round(va + (vb - va) * t) << shift;
+  }
+  return `#${out.toString(16).padStart(6, '0').toUpperCase()}`;
+}

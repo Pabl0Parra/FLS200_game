@@ -66,3 +66,25 @@ export const SWELL_DAY = {
 export const HUD = {
   updateHz: 8,
 } as const;
+
+/* Wind park parallax. speed = fraction of the world scroll; gaps are the
+   spacing between neighbours; haze fades a layer toward the horizon colour. */
+const layer = (
+  speed: number, scale: [number, number], gap: [number, number],
+  spin: [number, number], margin: number, haze: number,
+) => ({
+  speed, scaleMin: scale[0], scaleMax: scale[1], gapMin: gap[0], gapMax: gap[1],
+  spinMin: spin[0], spinMax: spin[1], margin, haze,
+});
+
+export const PARK = {
+  /** world scroll speed in px/s (the buoy's cruise speed) */
+  scroll: 120,
+  far: layer(0.18, [0.2, 0.28], [60, 130], [0.5, 0.9], 40, 0.62),
+  mid: layer(0.42, [0.42, 0.56], [170, 290], [0.6, 1.0], 90, 0.34),
+  near: layer(1, [0.88, 1.12], [420, 640], [0.9, 1.4], 140, 0),
+  substation: layer(0.3, [0.55, 0.7], [1100, 1600], [0, 0], 160, 0.42),
+  /** synchronised aviation-light flash: seconds per cycle, fraction lit */
+  blinkPeriod: 1.5,
+  blinkOn: 0.6,
+} as const;

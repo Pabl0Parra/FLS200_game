@@ -27,3 +27,14 @@ describe('palettes', () => {
     expect(hexToInt('#000000')).toBe(0);
   });
 });
+
+describe('mixHex', () => {
+  it('blends two colours and clamps the factor', async () => {
+    const { mixHex } = await import('./palettes');
+    expect(mixHex('#000000', '#FFFFFF', 0.5)).toBe('#808080');
+    expect(mixHex('#102030', '#FFFFFF', 0)).toBe('#102030');
+    expect(mixHex('#102030', '#FFFFFF', 1)).toBe('#FFFFFF');
+    expect(mixHex('#102030', '#FFFFFF', 7)).toBe('#FFFFFF');
+    expect(mixHex('#102030', '#FFFFFF', -1)).toBe('#102030');
+  });
+});

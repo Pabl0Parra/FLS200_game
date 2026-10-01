@@ -8,7 +8,8 @@ import { clearBuffers, createInput, pressDive, pressJump, tickInput, toIntent } 
 import { boltPattern, fireInterval, muzzle } from '../systems/laser';
 import { BUOY, HUD, SWELL_DAY, VIEW } from '../tuning';
 import { hexToInt, paletteForLevel, type Palette } from '../world/palettes';
-import { drawSky } from '../world/sky';
+import { drawDepth, drawSky } from '../world/sky';
+import { WindPark } from '../world/windpark';
 import { heightAt, slopeAt } from '../world/water';
 
 export interface SeaData {
@@ -22,6 +23,7 @@ export class Sea extends Phaser.Scene {
   private buoy!: Buoy;
   private bolts!: Bolts;
   private water!: Phaser.GameObjects.Graphics;
+  private park!: WindPark;
   private palette!: Palette;
   private level = 1;
   private speed = 1;
@@ -48,9 +50,11 @@ export class Sea extends Phaser.Scene {
 
   create(): void {
     drawSky(this, this.palette);
+    this.park = new WindPark(this, this.palette, SWELL_DAY, this.level);
     this.bolts = new Bolts(this);
     this.buoy = new Buoy(this, 200, VIEW.seaY);
     this.water = this.add.graphics().setDepth(20);
+    drawDepth(this, this.palette, 20.5);
     this.physics.world.timeScale = 1 / this.speed;
 
     const unbindKeys = this.bindKeyboard();
@@ -134,6 +138,7 @@ export class Sea extends Phaser.Scene {
       const m = muzzle('vertical', s.x, s.y);
       this.bolts.fire(m.x, m.y, boltPattern(this.laser, 'vertical'), 'vertical');
     }
+    this.park.update(dt, this.t, SWELL_DAY);
     this.bolts.update();
     this.drawWater();
 
@@ -164,9 +169,6 @@ export class Sea extends Phaser.Scene {
     g.lineTo(VIEW.width + step, VIEW.height);
     g.closePath();
     g.fillPath();
-
-    g.fillStyle(hexToInt(p.seaDeep), 0.55);
-    g.fillRect(0, VIEW.seaY + 60, VIEW.width, VIEW.height - VIEW.seaY - 60);
 
     g.lineStyle(3, hexToInt(p.crest), 0.9);
     g.beginPath();

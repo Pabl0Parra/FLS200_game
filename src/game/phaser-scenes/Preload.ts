@@ -3,9 +3,11 @@ import { SLOTS, SLOT_KEYS, resolveSlotUrls, type SlotKey } from '../assets/manif
 import { PLACEHOLDERS } from '../assets/placeholders';
 import { bus } from '../bus';
 
-/* Every PNG that exists in src/assets/sprites, as path → url. New files are
-   picked up by the dev server; no code change needed. */
-const FOUND = import.meta.glob<string>('../../assets/sprites/*.png', {
+/* Every file in src/assets/sprites (except the docs), as path → url. New files
+   are picked up by the dev server; no code change needed. The glob is
+   deliberately wider than *.png (and case-sensitive matching would miss
+   buoy.PNG), so misnamed drops reach resolveSlotUrls and get reported. */
+const FOUND = import.meta.glob<string>(['../../assets/sprites/*', '!../../assets/sprites/*.md'], {
   eager: true,
   query: '?url',
   import: 'default',

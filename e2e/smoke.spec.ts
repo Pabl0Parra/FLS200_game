@@ -1,10 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { devices, expect, test, type Page } from '@playwright/test';
 
 interface Snap {
   x: number;
   y: number;
   airborne: boolean;
   depth: number;
+  airJumps: number;
 }
 
 type Hook = { __BUOY__?: { buoy?: () => Snap; listenerCount?: (e: string) => number } };
@@ -100,3 +101,39 @@ for (const level of [1, 2, 3]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('holding the hop key does not auto-repeat into the air jump', async ({ page }) => {
+  await page.goto('/');
+  await startFromTitle(page);
+  await page.keyboard.down('Space');
+  await expect.poll(async () => (await buoy(page))!.airborne).toBe(true);
+  /* a second keydown while held is an OS auto-repeat (Playwright sends repeat: true) */
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(150);
+  await page.keyboard.up('Space');
+  expect((await buoy(page))!.airJumps).toBe(1);
+});
+
+test('Space toggles a focused settings checkbox in the pause menu', async ({ page }) => {
+  await page.goto('/');
+  await startFromTitle(page);
+  await page.keyboard.press('p');
+  const mute = page.getByLabel('Mute (M)');
+  const before = await mute.isChecked();
+  await mute.focus();
+  await page.keyboard.press('Space');
+  expect(await mute.isChecked()).toBe(!before);
+});
+
+test.describe('on a touch phone', () => {
+  /* defaultBrowserType can't be set inside a describe, so take only the emulation fields */
+  const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = devices['Pixel 7'];
+  test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
+
+  test('a pause button opens the pause menu', async ({ page }) => {
+    await page.goto('/');
+    await startFromTitle(page);
+    await page.getByRole('button', { name: 'Pause' }).tap();
+    await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  });
+});

@@ -48,6 +48,7 @@ export interface BuoySnapshot {
   y: number;
   airborne: boolean;
   depth: number;
+  airJumps: number;
 }
 
 declare global {

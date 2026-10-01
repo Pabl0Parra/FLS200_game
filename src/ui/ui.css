@@ -156,6 +156,18 @@ button:focus-visible {
   display: flex;
   gap: 12px;
 }
+.touch-pause {
+  position: absolute;
+  top: 40px;
+  left: 16px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(6, 26, 40, 0.6);
+  font-size: 14px;
+}
 .touch-buttons button {
   min-width: 72px;
   height: 72px;

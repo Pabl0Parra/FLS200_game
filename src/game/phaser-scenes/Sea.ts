@@ -66,18 +66,24 @@ export class Sea extends Phaser.Scene {
       bus.on('input:dive', () => pressDive(this.controls)),
     ];
     /* A paused scene misses key-up events, so reset Phaser's key states too,
-       or a key released during the pause stays "down" and the buoy drifts. */
+       or a key released during the pause stays "down" and the buoy drifts.
+       Key captures (preventDefault on Space/arrows) are page-wide, so they are
+       only on while playing: menus need Space for buttons and checkboxes. */
     const onResume = () => {
       clearBuffers(this.controls);
       this.input.keyboard?.resetKeys();
+      this.input.keyboard?.enableGlobalCapture();
     };
+    const onPause = () => this.input.keyboard?.disableGlobalCapture();
+    this.input.keyboard?.enableGlobalCapture();
     this.events.on(Phaser.Scenes.Events.RESUME, onResume);
+    this.events.on(Phaser.Scenes.Events.PAUSE, onPause);
 
     if (import.meta.env.DEV) {
       const s = this.buoy.state;
       window.__BUOY__ = {
         ...window.__BUOY__,
-        buoy: () => ({ x: s.x, y: s.y, airborne: s.airborne, depth: s.depth }),
+        buoy: () => ({ x: s.x, y: s.y, airborne: s.airborne, depth: s.depth, airJumps: s.airJumps }),
       };
     }
 
@@ -85,6 +91,8 @@ export class Sea extends Phaser.Scene {
       unbindKeys();
       for (const off of offBus) off();
       this.events.off(Phaser.Scenes.Events.RESUME, onResume);
+      this.events.off(Phaser.Scenes.Events.PAUSE, onPause);
+      onPause();
       if (window.__BUOY__) delete window.__BUOY__.buoy;
     });
 
@@ -94,15 +102,21 @@ export class Sea extends Phaser.Scene {
   private bindKeyboard(): () => void {
     const kb = this.input.keyboard;
     if (!kb) return () => {};
+    /* capture only the keys that would scroll the page; letters stay free */
     kb.addCapture('SPACE,UP,DOWN,LEFT,RIGHT');
-    const keys = kb.addKeys('LEFT,RIGHT,A,D') as Record<'LEFT' | 'RIGHT' | 'A' | 'D', Phaser.Input.Keyboard.Key>;
+    const keys = kb.addKeys('LEFT,RIGHT,A,D', false) as Record<'LEFT' | 'RIGHT' | 'A' | 'D', Phaser.Input.Keyboard.Key>;
     this.readKeys = () => {
       this.controls.left = keys.LEFT.isDown || keys.A.isDown;
       this.controls.right = keys.RIGHT.isDown || keys.D.isDown;
     };
-    const jump = () => pressJump(this.controls);
-    const dive = () => pressDive(this.controls);
-    const binds: [string, () => void][] = [
+    /* one press, one action: ignore OS auto-repeat while a key is held */
+    const jump = (e: KeyboardEvent) => {
+      if (!e.repeat) pressJump(this.controls);
+    };
+    const dive = (e: KeyboardEvent) => {
+      if (!e.repeat) pressDive(this.controls);
+    };
+    const binds: [string, (e: KeyboardEvent) => void][] = [
       ['keydown-SPACE', jump],
       ['keydown-UP', jump],
       ['keydown-W', jump],

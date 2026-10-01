@@ -2,8 +2,8 @@ import { useState, type PointerEvent } from 'react';
 import { bus } from '../game/bus';
 import { clientToLogicalX } from '../game/input';
 
-/** Drag anywhere to steer; HOP / DIVE buttons. Only on coarse pointers. */
-export function TouchControls() {
+/** Drag anywhere to steer; HOP / DIVE buttons and a pause button. Only on coarse pointers. */
+export function TouchControls({ onPause }: { onPause: () => void }) {
   const [coarse] = useState(() => Boolean(window.matchMedia?.('(pointer: coarse)').matches));
   if (!coarse) return null;
 
@@ -28,6 +28,9 @@ export function TouchControls() {
         onPointerUp={release}
         onPointerCancel={release}
       />
+      <button className="touch-pause" aria-label="Pause" onClick={onPause}>
+        ❚❚
+      </button>
       <div className="touch-buttons">
         <button onPointerDown={() => bus.emit('input:dive')}>DIVE</button>
         <button onPointerDown={() => bus.emit('input:hop')}>HOP</button>

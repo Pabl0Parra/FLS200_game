@@ -96,7 +96,7 @@ function App() {
     <div className="stage">
       <GameHost onReady={onReady} />
       {screen !== 'title' && hud && <Hud hud={hud} hi={save.hi} />}
-      {screen === 'playing' && <TouchControls />}
+      {screen === 'playing' && <TouchControls onPause={pause} />}
       {screen === 'title' && (
         <TitleScreen
           ready={ready}

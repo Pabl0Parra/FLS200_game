@@ -52,8 +52,9 @@ describe('resolveSlotUrls', () => {
     const { urls, unknown } = resolveSlotUrls({
       '/src/assets/sprites/Buoy.png': '/a.png',
       '/src/assets/sprites/bouy.png': '/b.png',
+      '/src/assets/sprites/buoy.PNG': '/c.png',
     });
     expect(urls).toEqual({});
-    expect(unknown).toEqual(['Buoy.png', 'bouy.png']);
+    expect(unknown).toEqual(['Buoy.png', 'bouy.png', 'buoy.PNG']);
   });
 });
